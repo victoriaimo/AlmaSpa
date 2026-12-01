@@ -13,7 +13,7 @@ from django.views.decorators.http import require_POST
 from .forms import TurnoForm, SolicitudForm, RegistroForm, LoginForm
 from .models import Solicitud, CodigoValidacion, UsuarioAutorizado
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework import status
 from .serializers import SolicitudSerializer
@@ -395,16 +395,8 @@ def cerrar_sesion(request):
 
 
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+@permission_classes([AllowAny])
 def api_consultas(request):
-
-    if not usuario_autorizado(request.user):
-        return Response(
-            {
-                'error': 'Acceso restringido. No está autorizado a utilizar este sistema.'
-            },
-            status=status.HTTP_403_FORBIDDEN
-        )
 
     solicitudes = Solicitud.objects.all().order_by(
         '-fecha_creacion'
@@ -416,7 +408,6 @@ def api_consultas(request):
     )
 
     return Response(serializer.data)
-
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
